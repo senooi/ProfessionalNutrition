@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Nutrition eBook</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Custom Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .fade-in { 
+            animation: fadeIn 0.7s ease-in-out forwards; 
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .slide-in-from-top-2 { 
+            animation: slideIn 0.3s ease-out forwards; 
+        }
+
+        .animate-in {
+            animation-duration: 0.5s;
+            animation-fill-mode: both;
+        }
+
+        /* Scrollbar Styling for a polished look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased overflow-hidden">
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Safe Local Storage Wrapper (Prevents iframe security errors) ---
+        const storage = {
+            get: (key) => {
+                try { return localStorage.getItem(`nutrition_course_${key}`); } 
+                catch (e) { return null; }
+            },
+            set: (key, value) => {
+                try { localStorage.setItem(`nutrition_course_${key}`, value); } 
+                catch (e) {}
+            },
+            clearAll: () => {
+                try {
+                    const keys = Object.keys(localStorage);
+                    keys.forEach(k => {
+                        if (k.startsWith('nutrition_course_')) localStorage.removeItem(k);
+                    });
+                } catch (e) {}
+            }
+        };
+
+        // --- Reusable Components ---
+        const getColorTheme = (colorName) => {
+            const themes = {
+                indigo: { hex: "#6366f1", bg: "bg-indigo-500", text: "text-indigo-400" },
+                rose: { hex: "#f43f5e", bg: "bg-rose-500", text: "text-rose-400" },
+                emerald: { hex: "#10b981", bg: "bg-emerald-500", text: "text-emerald-400" },
+                amber: { hex: "#f59e0b", bg: "bg-amber-500", text: "text-amber-400" },
+                cyan: { hex: "#06b6d4", bg: "bg-cyan-500", text: "text-cyan-400" },
+                fuchsia: { hex: "#d946ef", bg: "bg-fuchsia-500", text: "text-fuchsia-400" },
+                orange: { hex: "#f97316", bg: "bg-orange-500", text: "text-orange-400" },
+                blue: { hex: "#3b82f6", bg: "bg-blue-500", text: "text-blue-400" },
+                violet: { hex: "#8b5cf6", bg: "bg-violet-500", text: "text-violet-400" }
+            };
+            return themes[colorName] || themes.indigo;
+        };
+
+        const AnatomicalDiagram = ({ title, points, color, drawLine }) => {
+            const theme = getColorTheme(color);
+            return (
+                <div className="bg-slate-900 rounded-3xl p-6 md:p-8 my-8 shadow-xl flex flex-col md:flex-row items-center gap-8 overflow-hidden relative">
+                    <div className="relative w-48 h-80 shrink-0 mx-auto md:mx-0">
+                        <svg viewBox="0 0 200 400" className="w-full h-full drop-shadow-2xl">
+                            <defs>
+                                <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stopColor="#334155" />
+                                    <stop offset="100%" stopColor="#0f172a" />
+                                </linearGradient>
+                            </defs>
+                            <circle cx="100" cy="40" r="22" fill="url(#bodyGrad)" stroke="#475569" strokeWidth="2"/>
+                            <path d="M 85 65 Q 100 70 115 65 C 140 65 160 80 165 110 L 175 190 Q 177 200 165 200 L 155 200 L 145 130 L 140 220 L 140 360 Q 140 375 125 375 L 110 375 L 110 230 L 90 230 L 90 375 Q 90 375 75 375 L 60 375 Q 60 360 60 360 L 60 220 L 55 130 L 45 200 Q 35 200 25 190 L 35 110 C 40 80 60 65 85 65 Z" fill="url(#bodyGrad)" stroke="#475569" strokeWidth="2" strokeLinejoin="round"/>
+                            {drawLine && <line x1="100" y1="40" x2="100" y2="180" stroke={theme.hex} strokeDasharray="4" strokeWidth="2" className="animate-pulse" />}
+                            {points.map((pt, i) => (
+                                <g key={i}>
+                                    <circle cx={pt.cx} cy={pt.cy} r="15" fill={theme.hex} opacity="0.2" className="animate-ping" style={{ animationDelay: `${i * 0.5}s` }} />
+                                    <circle cx={pt.cx} cy={pt.cy} r="6" fill={theme.hex} className="animate-pulse" />
+                                    <circle cx={pt.cx} cy={pt.cy} r="2" fill="#ffffff" />
+                                </g>
+                            ))}
+                        </svg>
+                    </div>
+                    <div className="flex-1 space-y-4 z-10 w-full">
+                        <h3 className={`text-xl font-bold mb-4 border-b border-slate-700 pb-2 flex items-center gap-2 ${theme.text}`}>
+                            <i className="fa-solid fa-bolt text-lg shrink-0"></i>
+                            {title}
+                        </h3>
+                        <div className="space-y-3">
+                            {points.map((pt, i) => (
+                                <div key={i} className="flex items-start gap-3 bg-slate-800/80 p-4 rounded-xl border border-slate-700 shadow-md">
+                                    <div className={`w-3 h-3 rounded-full mt-1.5 shrink-0 shadow-lg ${theme.bg}`}></div>
+                                    <p className="text-slate-200 text-sm md:text-base leading-relaxed">{pt.label}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const SimpleBarChart = ({ title, data }) => (
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm my-6">
+                <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i className="fa-solid fa-bolt text-base text-indigo-500"></i> {title}
+                </h3>
+                <div className="space-y-4">
+                    {data.map((item, i) => (
+                        <div key={i}>
+                            <div className="flex justify-between text-sm mb-1.5">
+                                <span className="font-medium text-slate-700">{item.label}</span>
+                                <span className="text-slate-500 font-mono text-xs bg-slate-100 px-2 py-0.5 rounded">{item.value}</span>
+                            </div>
+                            <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                                <div 
+                                    className={`h-full rounded-full transition-all duration-1000 ease-out ${item.color || 'bg-indigo-600'}`} 
+                                    style={{ width: item.percent }}
+                                ></div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        // --- Quiz Data ---
+        const chapterQuizzes = {
+            ch1: [
+                { question: "Where does Glycolysis occur in the cell?", options: ["Mitochondrial Matrix", "Cytosol", "Nucleus", "Ribosome"], correct: 1, explanation: "Glycolysis takes place in the cytosol (cytoplasm) of the cell, before pyruvate enters the mitochondria for the Krebs cycle." },
+                { question: "What is the net ATP yield from one glucose molecule in Glycolysis?", options: ["2 ATP", "4 ATP", "34 ATP", "38 ATP"], correct: 0, explanation: "While 4 ATP are produced during the payoff phase, 2 ATP are consumed during the initial investment phase, resulting in a net yield of 2 ATP." }
+            ],
+            ch2: [
+                { question: "Which formula calculates the Glycemic Load (GL)?", options: ["GI + Carbs", "(GI × Carbs) / 100", "GI / Carbs", "Carbs × 100 / GI"], correct: 1, explanation: "Glycemic Load is calculated by multiplying the Glycemic Index (GI) by the amount of carbohydrates (in grams), then dividing by 100." },
+                { question: "Which type of fiber forms a gel in water and helps delay gastric emptying?", options: ["Insoluble Fiber", "Cellulose", "Soluble Fiber", "Lignin"], correct: 2, explanation: "Soluble fiber dissolves in water to form a gel-like substance, which slows digestion and helps regulate blood sugar." }
+            ],
+            ch3: [
+                { question: "Which branched-chain amino acid is the primary trigger for the mTOR pathway?", options: ["Valine", "Isoleucine", "Leucine", "Glutamine"], correct: 2, explanation: "Leucine is the crucial branched-chain amino acid that acts as the molecular trigger for mTOR, initiating Muscle Protein Synthesis." },
+                { question: "What does a negative Nitrogen Balance typically indicate?", options: ["Muscle growth", "Catabolism (Tissue breakdown)", "Pregnancy", "Perfect homeostasis"], correct: 1, explanation: "A negative nitrogen balance means the body is excreting more nitrogen than it consumes, indicating muscle or tissue breakdown (catabolism)." }
+            ],
+            ch4: [
+                { question: "Which lipoprotein is responsible for reverse cholesterol transport back to the liver?", options: ["Chylomicrons", "VLDL", "LDL", "HDL"], correct: 3, explanation: "HDL (High-Density Lipoprotein) acts as a scavenger, carrying excess cholesterol away from tissues and back to the liver for excretion." },
+                { question: "What is the chemical characteristic of Saturated Fats?", options: ["They contain no double bonds", "They have multiple double bonds", "They are liquid at room temperature", "They form trans isomers naturally"], correct: 0, explanation: "Saturated fats have no double bonds between carbon atoms, allowing their chains to pack tightly and remain solid at room temperature." }
+            ],
+            ch5: [
+                { question: "Which vitamin enhances the absorption of non-heme plant iron?", options: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], correct: 1, explanation: "Vitamin C (ascorbic acid) converts non-heme plant iron into a more absorbable ferrous state (Fe2+)." },
+                { question: "What does the Nernst Equation help us understand in clinical nutrition?", options: ["Caloric density", "Membrane potential of electrolytes", "Iron bioavailability", "Protein synthesis rate"], correct: 1, explanation: "The Nernst Equation calculates the resting membrane potential created by the distribution of electrolytes like sodium and potassium." }
+            ],
+            ch6: [
+                { question: "Where does over 90% of nutrient absorption occur?", options: ["Stomach", "Large Intestine", "Small Intestine", "Esophagus"], correct: 2, explanation: "The small intestine's massive surface area, created by villi and microvilli, makes it the primary site for nutrient absorption." },
+                { question: "What highly anti-inflammatory compound is produced when gut bacteria ferment prebiotics?", options: ["Lactic Acid", "Short-Chain Fatty Acids (SCFAs)", "Hydrochloric Acid", "Ketones"], correct: 1, explanation: "Beneficial gut bacteria ferment indigestible fibers into Short-Chain Fatty Acids (SCFAs) like butyrate, which reduce systemic inflammation." }
+            ],
+            ch7: [
+                { question: "According to the Atwater System, how many kilocalories are in one gram of fat?", options: ["4 kcal", "7 kcal", "9 kcal", "12 kcal"], correct: 2, explanation: "According to the Atwater Specific Factor System, fat provides 9 kcal per gram, making it the most energy-dense macronutrient." },
+                { question: "What is the clinical guideline limit for Added Sugars (%DV)?", options: ["< 10% of total calories", "< 20% of total calories", "< 30% of total calories", "0% is strictly required"], correct: 0, explanation: "Clinical guidelines recommend keeping added sugars strictly below 10% of total daily calories to prevent metabolic syndrome." }
+            ],
+            ch8: [
+                { question: "What is the primary limiting factor in endurance events lasting over 90 minutes?", options: ["Bone density", "Muscle glycogen depletion", "Protein synthesis", "Vitamin C deficiency"], correct: 1, explanation: "Muscle glycogen depletion is the main cause of severe fatigue in long-duration events, commonly referred to as 'hitting the wall'." },
+                { question: "Dehydration of what percentage of body mass significantly impairs performance?", options: ["0.5%", "2%", "5%", "10%"], correct: 1, explanation: "Losing just 2% of body mass through sweat causes a significant drop in blood plasma volume, impairing physical and cognitive performance." }
+            ],
+            ch9: [
+                { question: "What does the 'A' in the clinical ADIME model stand for?", options: ["Analysis", "Anthropometrics", "Assessment", "Action"], correct: 2, explanation: "The 'A' stands for Assessment, which includes evaluating anthropometric, biochemical, clinical, and dietary history data." },
+                { question: "What is the general target HbA1c goal for managing diabetic patients?", options: ["< 5.0%", "< 7.0%", "< 9.0%", "10.0%"], correct: 1, explanation: "The general clinical target for diabetic patients is an HbA1c below 7.0% to minimize the risk of microvascular complications." }
+            ],
+            ch10: [
+                { question: "What field studies how dietary compounds affect gene expression?", options: ["Nutrigenomics", "Pharmacology", "Epidemiology", "Anthropometrics"], correct: 0, explanation: "Nutrigenomics explores the interaction between nutrition and the genome, including how food components alter gene expression (epigenetics)." },
+                { question: "Which food source generally has the highest Greenhouse Gas (GHG) emissions per kg?", options: ["Poultry", "Tofu", "Beef", "Root Vegetables"], correct: 2, explanation: "Beef has the highest GHG emissions, requiring significantly more land, water, and resources compared to poultry or plant-based proteins." }
+            ],
+            ch11: [
+                { question: "COMPREHENSIVE: What is the ultimate goal of cellular respiration?", options: ["To produce oxygen", "To break down water", "To produce ATP", "To store glucose"], correct: 2, explanation: "Cellular respiration's ultimate goal is to convert the chemical energy from macronutrients into ATP, the cell's universal energy currency." },
+                { question: "COMPREHENSIVE: Which equation is used to clinically estimate LDL cholesterol?", options: ["Nernst Equation", "Friedewald Equation", "Atwater System", "Sweat Rate Equation"], correct: 1, explanation: "The Friedewald Equation (LDL = Total Cholesterol - HDL - Triglycerides/5) is used clinically to estimate LDL levels." },
+                { question: "COMPREHENSIVE: What acts as the primary molecular trigger for mTOR and Muscle Protein Synthesis?", options: ["Glucose", "Vitamin C", "Leucine", "Sodium"], correct: 2, explanation: "Leucine is the essential branched-chain amino acid that serves as the molecular switch for mTOR activation." },
+                { question: "COMPREHENSIVE: What is the primary focus of Medical Nutrition Therapy (MNT) for Type 2 Diabetes?", options: ["Mitigating hyperglycemia and reducing HbA1c", "Increasing saturated fat intake", "Maximizing glycogen depletion", "Increasing sodium intake"], correct: 0, explanation: "MNT for diabetes primarily focuses on controlling blood sugar spikes (hyperglycemia) and lowering overall HbA1c." },
+                { question: "COMPREHENSIVE: According to the Gut-Brain Axis, what do beneficial bacteria produce when fermenting fiber?", options: ["Trans fats", "Short-Chain Fatty Acids (SCFAs)", "Cholesterol", "Pepsin"], correct: 1, explanation: "The gut microbiota ferments indigestible fibers into Short-Chain Fatty Acids (SCFAs), which nourish the colon and reduce inflammation." }
+            ]
+        };
+
+        // --- Quiz Component with State Persistence ---
+        const Quiz = ({ questions, chapterId, onComplete }) => {
+            const getInitialState = () => {
+                const saved = storage.get(`quiz_${chapterId}`);
+                if (saved) return JSON.parse(saved);
+                return { answers: {}, submitted: false, score: 0 };
+            };
+
+            const initialState = getInitialState();
+            const [answers, setAnswers] = useState(initialState.answers);
+            const [submitted, setSubmitted] = useState(initialState.submitted);
+            const [score, setScore] = useState(initialState.score);
+
+            useEffect(() => {
+                storage.set(`quiz_${chapterId}`, JSON.stringify({ answers, submitted, score }));
+            }, [answers, submitted, score, chapterId]);
+
+            const handleSelect = (qIndex, optionIndex) => {
+                if (submitted) return;
+                setAnswers(prev => ({ ...prev, [qIndex]: optionIndex }));
+            };
+
+            const handleSubmit = () => {
+                let currentScore = 0;
+                questions.forEach((q, i) => {
+                    if (answers[i] === q.correct) currentScore++;
+                });
+                setScore(currentScore);
+                setSubmitted(true);
+                if (onComplete) onComplete();
+            };
+
+            return (
+                <div className="mt-16 bg-slate-50 rounded-3xl p-8 border border-slate-200 shadow-sm animate-in fade-in duration-500">
+                    <h3 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                        <i className="fa-solid fa-bookmark text-2xl text-indigo-600"></i>
+                        {chapterId === 'ch11' ? 'Final Course Examination' : 'Chapter Knowledge Check'}
+                    </h3>
+                    <div className="space-y-8">
+                        {questions.map((q, qIndex) => (
+                            <div key={qIndex} className="space-y-4">
+                                <p className="font-bold text-slate-700 text-lg">{qIndex + 1}. {q.question}</p>
+                                <div className="space-y-2">
+                                    {q.options.map((opt, oIndex) => {
+                                        const isSelected = answers[qIndex] === oIndex;
+                                        const isCorrect = submitted && q.correct === oIndex;
+                                        const isWrong = submitted && isSelected && q.correct !== oIndex;
+
+                                        let btnClass = "w-full text-left p-4 rounded-xl border transition-all ";
+                                        if (submitted) {
+                                            if (isCorrect) btnClass += "bg-emerald-50 border-emerald-400 text-emerald-900";
+                                            else if (isWrong) btnClass += "bg-rose-50 border-rose-400 text-rose-900";
+                                            else btnClass += "bg-white border-slate-200 opacity-50";
+                                        } else {
+                                            btnClass += isSelected ? "bg-indigo-100 border-indigo-400 text-indigo-900 font-medium" : "bg-white border-slate-200 hover:border-indigo-300 hover:bg-slate-50";
+                                        }
+
+                                        return (
+                                            <button
+                                                key={oIndex}
+                                                onClick={() => handleSelect(qIndex, oIndex)}
+                                                disabled={submitted}
+                                                className={btnClass}
+                                            >
+                                                <div className="flex justify-between items-center">
+                                                    <span>{opt}</span>
+                                                    {submitted && isCorrect && <i className="fa-regular fa-circle-check text-xl text-emerald-500"></i>}
+                                                    {submitted && isWrong && <i className="fa-regular fa-circle-xmark text-xl text-rose-500"></i>}
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                
+                                {submitted && answers[qIndex] !== q.correct && (
+                                    <div className="mt-3 p-4 bg-rose-50 border-l-4 border-rose-400 rounded-r-xl animate-in fade-in slide-in-from-top-2">
+                                        <p className="text-sm text-rose-900 leading-relaxed">
+                                            <strong className="font-bold flex items-center gap-1 mb-1">
+                                                <i className="fa-solid fa-circle-info text-base"></i> Incorrect. Here is why:
+                                            </strong>
+                                            {q.explanation}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                    {!submitted ? (
+                        <button
+                            onClick={handleSubmit}
+                            disabled={Object.keys(answers).length !== questions.length}
+                            className="mt-8 w-full py-4 bg-indigo-600 text-white rounded-xl font-bold text-lg hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors shadow-sm"
+                        >
+                            Submit Answers
+                        </button>
+                    ) : (
+                        <div className={`mt-8 p-6 rounded-2xl border text-center ${score === questions.length ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-amber-100 border-amber-300 text-amber-900'}`}>
+                            <h4 className="text-xl font-bold mb-2">
+                                You scored {score} out of {questions.length}!
+                            </h4>
+                            <p>{score === questions.length ? 'Perfect! You have mastered this topic.' : 'Review the chapter material to improve your understanding.'}</p>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // --- Main App Component ---
+        const App = () => {
+            const [activeChapter, setActiveChapter] = useState(() => {
+                const saved = storage.get('active_chapter');
+                return saved !== null ? parseInt(saved, 10) : 0;
+            });
+            
+            const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+            const [progress, setProgress] = useState(0);
+            const [resetKey, setResetKey] = useState(0);
+
+            const [completedQuizzes, setCompletedQuizzes] = useState(() => {
+                const status = {};
+                Object.keys(chapterQuizzes).forEach(id => {
+                    const saved = storage.get(`quiz_${id}`);
+                    if (saved) {
+                        status[id] = JSON.parse(saved).submitted;
+                    }
+                });
+                return status;
+            });
+
+            // Chapters Content
+            const chapters = [
+                {
+                    id: "ch1",
+                    title: "1. Energy Metabolism",
+                    subtitle: "Cellular Respiration & Bioenergetics",
+                    icon: <i className="fa-solid fa-bolt text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm relative overflow-hidden">
+                                <div className="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center"></div>
+                                <div className="relative z-10">
+                                    <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 1: Energy Metabolism & Cellular Respiration</h1>
+                                    <p className="text-xl text-slate-600">Understanding the biochemical engine of the human body.</p>
+                                </div>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80" 
+                                alt="Laboratory and Cells" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">1.1 Core Biochemical Pathways in Detail</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Metabolism is the intricate balance of <strong>catabolism</strong> (breaking down macronutrients to extract energy) and <strong>anabolism</strong> (synthesizing cellular components). The fundamental currency of this energy exchange is <strong>Adenosine Triphosphate (ATP)</strong>. When the high-energy phosphate bond in ATP is hydrolyzed to form ADP (Adenosine Diphosphate), it releases the kinetic energy necessary for muscular contraction (myosin cross-bridge cycling), active transport (like the Na+/K+ pump), and enzymatic reactions.
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="Cellular Respiration Hubs"
+                                    color="indigo"
+                                    points={[
+                                        { cx: 50, cy: 140, label: "Skeletal Muscle (High mitochondria density for active ATP production)" },
+                                        { cx: 85, cy: 145, label: "Liver (Central metabolic hub for Glycolysis, Gluconeogenesis & Krebs Cycle)" }
+                                    ]}
+                                />
+                                
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    The process is divided into three highly regulated phases:
+                                </p>
+                                <ul className="list-disc pl-6 text-lg text-slate-700 space-y-4 mb-6">
+                                    <li><strong>Glycolysis (Anaerobic):</strong> Occurs in the cytosol. Governed by the rate-limiting enzyme <em>Phosphofructokinase (PFK)</em>, it splits one glucose molecule (6-carbon) into two pyruvates (3-carbon). This phase yields a net of 2 ATP and 2 NADH molecules. Under heavy exercise without sufficient oxygen, pyruvate is reduced to lactate (lactic acid) to allow glycolysis to continue.</li>
+                                    <li><strong>The Krebs Cycle (TCA Cycle):</strong> Occurs in the mitochondrial matrix. Pyruvate is oxidized into Acetyl-CoA, linking glycolysis to the aerobic pathway. As the cycle turns, it releases CO<sub>2</sub> and captures high-energy electrons via the coenzymes NAD<sup>+</sup> and FAD, forming NADH and FADH<sub>2</sub>.</li>
+                                    <li><strong>Electron Transport Chain (ETC):</strong> Located on the inner mitochondrial membrane. The electrons donated by NADH and FADH<sub>2</sub> pass through protein complexes (I-IV), powering proton pumps. This creates an electrochemical gradient that drives <em>ATP Synthase</em> to produce massive amounts of ATP via oxidative phosphorylation. Oxygen acts as the final, essential electron acceptor, forming water.</li>
+                                </ul>
+
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center overflow-x-auto shadow-inner border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Overall Cellular Respiration Equation</span>
+                                    <div className="text-xl text-indigo-900 font-mono">
+                                        C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6O<sub>2</sub> &rarr; 6CO<sub>2</sub> + 6H<sub>2</sub>O + 38 ATP + Heat
+                                    </div>
+                                </div>
+
+                                <SimpleBarChart 
+                                    title="Theoretical ATP Yield per Glucose Molecule"
+                                    data={[
+                                        { label: "Glycolysis (Cytosol)", value: "2 ATP (5.2%)", percent: "5.2%", color: "bg-slate-400" },
+                                        { label: "Krebs Cycle (Matrix)", value: "2 ATP (5.2%)", percent: "5.2%", color: "bg-indigo-400" },
+                                        { label: "Electron Transport Chain (ETC)", value: "34 ATP (89.6%)", percent: "89.6%", color: "bg-emerald-500" }
+                                    ]}
+                                />
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">1.2 Coenzymes and The Cori Cycle</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    During high-intensity exertion, oxygen delivery to the muscle tissue cannot keep up with the demand for ATP. The body shifts to anaerobic glycolysis. The accumulated lactate does not just sit in the muscle; it is shuttled through the bloodstream to the liver.
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    In the liver, the <strong>Cori Cycle</strong> takes over. The liver utilizes ATP to convert lactate back into glucose (a process called <em>gluconeogenesis</em>). This newly synthesized glucose is then sent back to the muscles to be used as fuel. This intricate loop prevents lethal lactic acidosis and sustains energy production during "fight or flight" scenarios.
+                                </p>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">1.3 Professional Dialogue: Explaining BMR & Hormonal Control</h2>
+                                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                                    <div className="flex gap-4">
+                                        <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-700 shrink-0">RD</div>
+                                        <div className="bg-slate-50 p-4 rounded-2xl rounded-tl-none border border-slate-100">
+                                            "Your <strong>Basal Metabolic Rate (BMR)</strong> represents the absolute minimum number of calories your body requires to maintain vital functions like heart rhythm, cellular division, and neurological activity while at rest. It typically accounts for 60-75% of your Total Daily Energy Expenditure (TDEE)."
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-4 flex-row-reverse">
+                                        <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center font-bold text-emerald-700 shrink-0">PT</div>
+                                        <div className="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl rounded-tr-none">
+                                            "So, if I have been diagnosed with hypothyroidism (Hashimoto's), does it physically downregulate my BMR? Because no matter how much I diet, I cannot lose weight and feel chronically fatigued."
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-700 shrink-0">RD</div>
+                                        <div className="bg-slate-50 p-4 rounded-2xl rounded-tl-none border border-slate-100">
+                                            "Exactly. Thyroid hormones (specifically Free T3) act as the master 'thermostat' for your mitochondria. A deficiency slows down the rate of cellular respiration globally. This means fewer calories are burned for heat and energy, leading to lethargy, cold intolerance, and weight retention despite a caloric deficit."
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    ),
+                },
+                {
+                    id: "ch2",
+                    title: "2. Carbohydrates",
+                    subtitle: "Glycemic Index & Pathophysiology",
+                    icon: <i className="fa-solid fa-apple-whole text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 2: Carbohydrates</h1>
+                                <p className="text-xl text-slate-600">The Body's Primary Fuel Source & Blood Sugar Regulation</p>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" 
+                                alt="Whole Grains and Bread" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">2.1 Insulin Response, Glucagon, and Carbohydrate Quality</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Carbohydrates are the preferred energy substrate for the central nervous system and high-intensity muscular work. However, their physiological impact is largely determined by their molecular complexity (degree of polymerization) and the presence of dietary fiber. When we consume simple carbohydrates (like high-fructose corn syrup or refined white flour), they are enzymatically cleaved and rapidly absorbed into the systemic bloodstream, causing a sharp, pathological spike in blood glucose.
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="The Hormonal Glycemic Regulation System"
+                                    color="rose"
+                                    points={[
+                                        { cx: 110, cy: 155, label: "Pancreas (Secretes Insulin to lower glucose; Glucagon to raise it)" },
+                                        { cx: 85, cy: 145, label: "Liver (Stores glycogen; performs glycogenolysis under glucagon influence)" },
+                                        { cx: 125, cy: 260, label: "Skeletal Muscle (Primary site of insulin-mediated glucose disposal via GLUT4 receptors)" }
+                                    ]}
+                                />
+
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    A glucose spike prompts the pancreatic beta cells to release a large bolus of <strong>Insulin</strong>. Insulin acts as a "key" that binds to cellular receptors, translocating GLUT4 transporters to the cell surface to shuttle glucose inside. Conversely, during fasting states, the pancreas secretes <strong>Glucagon</strong>, which signals the liver to break down stored glycogen back into glucose to maintain stable blood sugar levels. 
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Chronic consumption of high-glycemic foods keeps insulin levels perpetually elevated (hyperinsulinemia). Over time, cells become deaf to insulin's signal—a state known as <em>Insulin Resistance</em>, the primary precursor to Type 2 Diabetes Mellitus.
+                                </p>
+
+                                <SimpleBarChart 
+                                    title="Blood Glucose Spike Comparison (2 Hours Post-Prandial)"
+                                    data={[
+                                        { label: "Pure Glucose (Reference)", value: "100 GI", percent: "100%", color: "bg-red-500" },
+                                        { label: "White Bread (Refined Carbs)", value: "75 GI", percent: "75%", color: "bg-orange-400" },
+                                        { label: "Rolled Oats (Complex Carbs)", value: "55 GI", percent: "55%", color: "bg-emerald-500" },
+                                        { label: "Lentils (High Fiber/Protein)", value: "32 GI", percent: "32%", color: "bg-teal-600" }
+                                    ]}
+                                />
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">2.2 Advanced Glycation End-Products (AGEs)</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Why is chronically high blood sugar dangerous? Beyond weight gain, excess glucose molecules circulating in the blood physically attach themselves to proteins and lipids without the guidance of an enzyme. This destructive process is called <strong>glycation</strong>.
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Glycation forms sticky, dysfunctional molecules known as <strong>Advanced Glycation End-products (AGEs)</strong>. AGEs damage the endothelial lining of blood vessels, accelerate cellular aging, stiffen collagen in the skin, and are a massive driver of diabetic complications like neuropathy (nerve damage) and retinopathy (blindness). The HbA1c blood test specifically measures the percentage of glycated hemoglobin in red blood cells.
+                                </p>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">2.3 Glycemic Load (GL) vs. Glycemic Index (GI)</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    While <strong>Glycemic Index (GI)</strong> measures the speed of glucose elevation, it ignores real-world portion sizes. Watermelon, for example, has a notoriously high GI (72) because its sugars are digested instantly. However, watermelon is over 90% water. Its actual <strong>Glycemic Load (GL)</strong> per standard serving is very low (about 4).
+                                </p>
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Glycemic Load Calculation</span>
+                                    <div className="text-xl text-indigo-900 font-mono bg-white inline-block px-6 py-3 rounded-xl shadow-sm">
+                                        GL = (GI &times; Carbohydrate(g)) / 100
+                                    </div>
+                                </div>
+                                <p className="text-lg leading-relaxed text-slate-700">
+                                    <strong>Clinical takeaway:</strong> Dietitians instruct diabetic patients to focus on Glycemic Load rather than solely avoiding high-GI foods. Furthermore, pairing carbohydrates with proteins and healthy fats delays gastric emptying, flattening the glucose curve and providing longer-lasting satiety.
+                                </p>
+                            </section>
+                        </div>
+                    )
+                },
+                {
+                    id: "ch3",
+                    title: "3. Proteins",
+                    subtitle: "Amino Acids & Muscle Synthesis",
+                    icon: <i className="fa-solid fa-dna text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 3: Proteins</h1>
+                                <p className="text-xl text-slate-600">The Structural Building Blocks, mTOR Activation, and Quality</p>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80" 
+                                alt="Protein Sources: Eggs, Meat, Beans" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">3.1 The Amino Acid Pool, Turnover, and mTOR</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Unlike carbohydrates (stored as glycogen) and fats (stored in adipose tissue), the human body has no dedicated storage vault for surplus proteins. Instead, proteins exist in a constant state of flux known as <strong>protein turnover</strong>—the continuous balance between Muscle Protein Synthesis (MPS) and Muscle Protein Breakdown (MPB).
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="Muscle Protein Synthesis (MPS) Sites"
+                                    color="emerald"
+                                    points={[
+                                        { cx: 150, cy: 130, label: "Biceps Brachii (Upper body hypertrophy via mTOR signaling)" },
+                                        { cx: 75, cy: 260, label: "Quadriceps Femoris (Major reservoir of lean amino acids)" },
+                                        { cx: 100, cy: 180, label: "Systemic Circulation (Transporting the free amino acid pool)" }
+                                    ]}
+                                />
+
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    When dietary protein is digested, it yields a "pool" of free amino acids in the blood. Among the 9 Essential Amino Acids (EAAs), the branched-chain amino acid (BCAA) <strong>Leucine</strong> is functionally unique. It acts as the primary metabolic sensor and trigger for the <strong>mTOR (mammalian target of rapamycin)</strong> pathway. 
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    To maximally stimulate muscle growth after resistance training, research suggests a "leucine threshold" must be crossed (approximately 2.5 to 3 grams of leucine per meal). If this threshold is not met, the anabolic machinery of the cell remains dormant, regardless of total protein intake.
+                                </p>
+
+                                <SimpleBarChart 
+                                    title="Amino Acid Distribution and Essentiality"
+                                    data={[
+                                        { label: "Essential Amino Acids (Must be from diet)", value: "9 Types", percent: "45%", color: "bg-rose-500" },
+                                        { label: "Non-Essential Amino Acids (Synthesized in body)", value: "11 Types", percent: "55%", color: "bg-indigo-400" }
+                                    ]}
+                                />
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">3.2 Protein Quality: PDCAAS vs. DIAAS</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Not all proteins are biologically equivalent. A "complete protein" contains all 9 EAAs in sufficient ratios (primarily animal sources like whey, egg, and beef). Plant proteins are often "incomplete," limiting in certain amino acids like methionine or lysine.
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Historically, protein quality was evaluated using the <em>Protein Digestibility-Corrected Amino Acid Score (PDCAAS)</em>, which truncated scores at 1.0. The modern standard is the <strong>DIAAS (Digestible Indispensable Amino Acid Score)</strong>. DIAAS measures the digestibility of individual amino acids at the end of the small intestine (ileum) rather than through total fecal matter, proving that high-quality animal isolates (like Whey) score well above 100, indicating superior anabolic potential compared to plant counterparts.
+                                </p>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">3.3 Sarcopenia and Nitrogen Balance</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    As humans age, they experience "anabolic resistance," requiring progressively more protein to stimulate the same mTOR response. Failure to adapt to this leads to <strong>Sarcopenia</strong>—the pathological, age-related loss of muscle mass, strength, and function.
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    In clinical settings, dietitians monitor a patient's trajectory using Nitrogen Balance. Since protein is about 16% nitrogen, analyzing intake versus urinary excretion provides a snapshot of systemic metabolism.
+                                </p>
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center overflow-x-auto border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Clinical Nitrogen Balance Equation</span>
+                                    <div className="text-xl text-indigo-900 font-mono bg-white inline-block px-6 py-3 rounded-xl shadow-sm">
+                                        Nitrogen Balance = (Protein Intake(g) / 6.25) - (UUN + 4g)
+                                    </div>
+                                    <p className="text-sm text-indigo-700 mt-4 italic">* UUN = Urine Urea Nitrogen from a 24-hour collection; 4g accounts for skin, hair, and fecal nitrogen losses.</p>
+                                </div>
+                            </section>
+                        </div>
+                    )
+                },
+                {
+                    id: "ch4",
+                    title: "4. Fats & Lipids",
+                    subtitle: "Lipoproteins & Cardiovascular Health",
+                    icon: <i className="fa-solid fa-droplet text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 4: Fats & Lipids</h1>
+                                <p className="text-xl text-slate-600">Cholesterol, Essential Fatty Acids, and Ketogenesis</p>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80" 
+                                alt="Avocados and Healthy Fats" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">4.1 Fatty Acid Chemistry and Essentiality</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Lipids are hydrophobic macromolecules that serve three critical physiological functions: acting as dense energy reservoirs (9 kcal/g), forming the phospholipid bilayers of every cellular membrane, and providing the structural backbone for steroid hormones (like testosterone, estrogen, and cortisol).
+                                </p>
+                                
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    The health impact of a fat is dictated by its molecular saturation:
+                                </p>
+                                <ul className="list-disc pl-6 text-lg text-slate-700 space-y-4 mb-6 mt-4">
+                                    <li><strong>Saturated Fats:</strong> Possess no double bonds between carbon atoms, allowing them to pack tightly into a solid at room temperature. Diets high in saturated fats are correlated with upregulated endogenous cholesterol synthesis and elevated LDL.</li>
+                                    <li><strong>Monounsaturated Fats (MUFAs):</strong> Contain one double bond, making them liquid at room temperature (e.g., olive oil). They are highly cardioprotective, effectively lowering LDL while preserving beneficial HDL levels.</li>
+                                    <li><strong>Polyunsaturated Fats (PUFAs):</strong> Contain multiple double bonds. This group includes the <strong>Essential Fatty Acids</strong>: Omega-3 (Alpha-linolenic acid, EPA, DHA) which heavily mediate anti-inflammatory pathways.</li>
+                                </ul>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">4.2 Cardiovascular Lipid Transport and Plaque</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Because oil and water don't mix, fats cannot dissolve in blood plasma. They must be packaged inside protein-coated vesicles called <strong>lipoproteins</strong>. 
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="Cardiovascular Lipid Transport"
+                                    color="amber"
+                                    points={[
+                                        { cx: 105, cy: 110, label: "Coronary Arteries (Vulnerable to oxidized LDL penetrating the endothelium)" },
+                                        { cx: 85, cy: 145, label: "Liver (Synthesizes lipoproteins & executes bile acid excretion)" },
+                                        { cx: 100, cy: 200, label: "Adipose Tissue (Systemic storage of dietary triglycerides)" }
+                                    ]}
+                                />
+
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    <strong>LDL (Low-Density Lipoprotein)</strong> transports cholesterol from the liver to peripheral tissues. If there is an excess of LDL, they are prone to <em>oxidation</em> by free radicals. These oxidized particles breach the arterial endothelium, triggering an immune response where macrophages engulf the fat, turning into "foam cells." This is the genesis of an atherosclerotic plaque. 
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Conversely, <strong>HDL (High-Density Lipoprotein)</strong> acts as a physiological vacuum cleaner, executing "reverse cholesterol transport" by pulling excess cholesterol out of the arterial walls and returning it to the liver.
+                                </p>
+                                
+                                <SimpleBarChart 
+                                    title="Target Clinical Lipid Profile (Standard Adult)"
+                                    data={[
+                                        { label: "Total Cholesterol", value: "< 200 mg/dL", percent: "80%", color: "bg-slate-400" },
+                                        { label: "LDL (Bad Cholesterol)", value: "< 100 mg/dL", percent: "40%", color: "bg-red-400" },
+                                        { label: "HDL (Good Cholesterol)", value: "> 60 mg/dL (Optimal)", percent: "60%", color: "bg-emerald-500" },
+                                        { label: "Triglycerides", value: "< 150 mg/dL", percent: "50%", color: "bg-orange-400" }
+                                    ]}
+                                />
+
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center overflow-x-auto border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Friedewald Equation (Estimating LDL)</span>
+                                    <div className="text-xl text-indigo-900 font-mono bg-white inline-block px-6 py-3 rounded-xl shadow-sm">
+                                        LDL = Total Cholesterol - HDL - (Triglycerides / 5)
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">4.3 The Biochemistry of Ketogenesis</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    When carbohydrate intake is severely restricted (below 50g per day) or during prolonged fasting, insulin levels plummet. This activates lipolysis, flooding the liver with free fatty acids. 
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    The liver converts these fatty acids into <strong>Ketone Bodies</strong> (acetoacetate, beta-hydroxybutyrate, and acetone). Ketone bodies are water-soluble molecules that can cross the blood-brain barrier, providing an incredibly efficient alternative fuel source for the brain. This is the mechanistic foundation of the therapeutic <strong>Ketogenic Diet</strong>.
+                                </p>
+                            </section>
+                        </div>
+                    )
+                },
+                {
+                    id: "ch5",
+                    title: "5. Micronutrients",
+                    subtitle: "Vitamins, Minerals & Bioavailability",
+                    icon: <i className="fa-solid fa-wand-magic-sparkles text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 5: Micronutrients</h1>
+                                <p className="text-xl text-slate-600">The Catalysts, Antioxidants, and Regulators of Metabolism</p>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80" 
+                                alt="Variety of colorful vegetables" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">5.1 The Complexity of Bioavailability & Interactions</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Micronutrients (vitamins and trace minerals) yield absolutely zero calories, yet life is impossible without them. They act as essential coenzymes and cofactors for nearly every metabolic reaction. However, simply ingesting a nutrient does not guarantee physiological utility. <strong>Bioavailability</strong> is the fraction of an ingested nutrient that survives digestion, crosses the intestinal barrier, enters systemic circulation, and is successfully utilized at the cellular level.
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="Micronutrient Targets & Synthesis"
+                                    color="cyan"
+                                    points={[
+                                        { cx: 100, cy: 40, label: "Brain & Nervous System (Relies heavily on B-Vitamins and Electrolytes)" },
+                                        { cx: 50, cy: 160, label: "Skin (Synthesizes Vitamin D3 upon UVB radiation exposure)" },
+                                        { cx: 110, cy: 280, label: "Skeletal System (Calcium, Phosphorus, & Vitamin K matrix reservoir)" },
+                                        { cx: 100, cy: 100, label: "Thyroid Gland (Requires Iodine and Selenium for T3/T4 hormone synthesis)" }
+                                    ]}
+                                />
+
+                                <ul className="list-disc pl-6 text-lg text-slate-700 space-y-4 mb-6 mt-4">
+                                    <li><strong>Inhibitors (Anti-nutrients):</strong> Phytates (phytic acid) found in whole grains strongly bind to divalent minerals like Zinc, Iron, and Magnesium. Oxalates (found in spinach) similarly bind Calcium.</li>
+                                    <li><strong>Enhancers:</strong> Vitamin C (Ascorbic acid) acts as a powerful reducing agent in the gut. It transforms non-heme plant iron from its poorly absorbed ferric state Fe<sup>3+</sup> to its highly absorbable ferrous state (Fe<sup>2+</sup>).</li>
+                                </ul>
+
+                                <SimpleBarChart 
+                                    title="Iron Bioavailability Comparison"
+                                    data={[
+                                        { label: "Heme Iron (Red Meat, Poultry)", value: "15% - 35% Absorbed", percent: "35%", color: "bg-red-600" },
+                                        { label: "Non-Heme Iron (Spinach, Lentils)", value: "2% - 20% Absorbed", percent: "15%", color: "bg-green-600" },
+                                        { label: "Non-Heme Iron + Vitamin C", value: "Up to 30% Absorbed", percent: "30%", color: "bg-orange-500" }
+                                    ]}
+                                />
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">5.2 The Vitamin D / Calcium Axis</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Vitamin D is structurally a pro-hormone rather than a traditional vitamin. When skin is exposed to UVB sunlight, cholesterol precursors are converted to cholecalciferol (Vitamin D3). It must undergo two hydroxylations—first in the liver, then in the kidneys—to become the active hormone <strong>Calcitriol</strong>. Calcitriol acts directly on the DNA of enterocytes to upregulate the synthesis of calcium-binding proteins, drastically increasing intestinal calcium absorption.
+                                </p>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">5.3 Electrolyte Membrane Dynamics</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Macrominerals like Sodium, Potassium, and Chloride dissolve in body fluids to become electrically charged ions (electrolytes). The precise, asymmetrical distribution of Sodium (highly concentrated extracellularly) and Potassium (highly concentrated intracellularly) creates a voltage difference across cell membranes.
+                                </p>
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center overflow-x-auto border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Nernst Equation (Resting Membrane Potential)</span>
+                                    <div className="text-xl text-indigo-900 font-mono bg-white inline-block px-6 py-3 rounded-xl shadow-sm">
+                                        E<sub>ion</sub> = (RT / zF) &times; ln([ion]<sub>out</sub> / [ion]<sub>in</sub>)
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    )
+                },
+                {
+                    id: "ch6",
+                    title: "6. Digestion & Microbiome",
+                    subtitle: "The Gut-Brain Axis & Intestinal Permeability",
+                    icon: <i className="fa-solid fa-microscope text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 6: Digestion & Gut Microbiome</h1>
+                                <p className="text-xl text-slate-600">The Journey of Food, Leaky Gut, and the Second Brain</p>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=800&q=80" 
+                                alt="Fermented drinks like Kombucha for gut health" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">6.1 Anatomy of Digestion & Brush Border Enzymes</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Digestion is a marvel of sequenced chemical engineering. It begins mechanically with mastication and chemically with salivary amylase in the mouth. The stomach serves as a highly acidic holding chamber (pH 1.5 - 2.0), utilizing Hydrochloric Acid (HCl) to denature complex protein structures.
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    However, the real magic occurs in the <strong>Small Intestine</strong> (specifically the duodenum and jejunum). The intestinal lining is folded into millions of <em>villi</em>, which are further covered in microscopic <em>microvilli</em> forming the "brush border." This design maximizes surface area to the size of a tennis court, ensuring over 90% of nutrient absorption occurs here.
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="The Gut-Brain Axis & Enteric Nervous System"
+                                    color="fuchsia"
+                                    drawLine={true}
+                                    points={[
+                                        { cx: 100, cy: 40, label: "Central Nervous System (Receives signals via the Vagus Nerve)" },
+                                        { cx: 100, cy: 180, label: "Colon / Microbiome (Synthesizes 90% of the body's Serotonin)" }
+                                    ]}
+                                />
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">6.2 Leaky Gut and Intestinal Permeability</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    The intestinal lining is only a single cell layer thick. The cells (enterocytes) are glued together by proteins called <strong>Tight Junctions</strong>. Their job is to allow digested micronutrients to pass into the blood while blocking pathogens, toxins, and undigested food particles.
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Under conditions of chronic stress, poor diet, or specific proteins like gluten, the body releases a signaling molecule called <em>Zonulin</em>. Zonulin forces the tight junctions to open. This condition, scientifically termed <strong>Intestinal Permeability (colloquially "Leaky Gut")</strong>, allows foreign proteins to leak into systemic circulation, triggering widespread systemic inflammation.
+                                </p>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">6.3 The Microbiome & SCFA Fermentation</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    The human large intestine harbors trillions of bacteria. This <strong>microbiota</strong> acts essentially as an acquired organ. It communicates directly with the brain via the vagus nerve (The Gut-Brain Axis), modulating mood, stress, and anxiety. 
+                                </p>
+
+                                <SimpleBarChart 
+                                    title="Healthy Human Gut Microbiome Composition (Phyla)"
+                                    data={[
+                                        { label: "Firmicutes (Often higher in Western Diets)", value: "60%", percent: "60%", color: "bg-indigo-500" },
+                                        { label: "Bacteroidetes (Associated with lean mass)", value: "30%", percent: "30%", color: "bg-emerald-500" },
+                                        { label: "Actinobacteria (Includes Bifidobacteria)", value: "8%", percent: "8%", color: "bg-amber-500" },
+                                        { label: "Proteobacteria & Others", value: "2%", percent: "2%", color: "bg-rose-500" }
+                                    ]}
+                                />
+
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    When these beneficial bacteria are fed with prebiotics, they engage in anaerobic fermentation. The byproduct of this fermentation is <strong>Short-Chain Fatty Acids (SCFAs)</strong>, particularly Butyrate.
+                                </p>
+
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center overflow-x-auto border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Biochemical SCFA Fermentation</span>
+                                    <div className="text-xl text-indigo-900 font-mono bg-white inline-block px-6 py-3 rounded-xl shadow-sm">
+                                        C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> (Fiber) &rarr; 2 CH<sub>3</sub>CH<sub>2</sub>COOH (Propionate) + 2 CO<sub>2</sub> + 2 H<sub>2</sub>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    )
+                },
+                {
+                    id: "ch7",
+                    title: "7. Food Labels",
+                    subtitle: "Public Health & Legislation",
+                    icon: <i className="fa-regular fa-file-lines text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 7: Nutrition Labeling</h1>
+                                <p className="text-xl text-slate-600">Translating Science to Consumer Health, Hidden Sugars & Legislation</p>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1584473457406-6240486418e9?auto=format&fit=crop&w=800&q=80" 
+                                alt="Grocery aisle" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">7.1 The Atwater System & Caloric Density</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Historically, food energy was determined by burning a sample inside a bomb calorimeter to measure heat output. Today, the numbers you see on a Nutrition Facts panel are calculated mathematically using the <strong>Atwater Specific Factor System</strong>. Understanding energy density allows clinical dietitians to guide weight management by encouraging high-volume, low-calorie foods.
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="Body Composition Distribution"
+                                    color="orange"
+                                    points={[
+                                        { cx: 100, cy: 170, label: "Visceral Adipose Tissue (Metabolically active belly fat targeted by caloric surplus)" },
+                                        { cx: 125, cy: 260, label: "Lean Body Mass (Skeletal muscle sustained by protein intake)" }
+                                    ]}
+                                />
+
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center overflow-x-auto border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Atwater Caloric Yield Calculation</span>
+                                    <div className="text-xl text-indigo-900 font-mono bg-white inline-block px-6 py-3 rounded-xl shadow-sm">
+                                        Energy (kcal) = (4 &times; Protein) + (4 &times; Carbs) + (9 &times; Fat) + (7 &times; Alcohol)
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">7.2 Decoding the Ingredients List & Hidden Sugars</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    By law, ingredients must be listed in descending order by weight. However, food manufacturers employ strategies to obscure the presence of cheap additives. A common tactic is "sugar splitting"—using multiple different forms of sugar so they individually weigh less and appear further down the ingredients list, while the total sugar content remains incredibly high.
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Professionals must train patients to spot hidden sugars masquerading under pseudonyms: <em>Maltodextrin, Dextrose, High-Fructose Corn Syrup (HFCS), Agave Nectar, Barley Malt, and Evaporated Cane Juice</em>. 
+                                </p>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">7.3 Analyzing the Modern Label & Health Claims</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Recent FDA updates mandate bolded font for "Total Calories" and serving sizes that reflect what people actually eat. Crucially, labels now differentiate between "Total Sugars" (which includes naturally occurring sugars in milk and fruit) and <strong>"Added Sugars."</strong>
+                                </p>
+                                
+                                <SimpleBarChart 
+                                    title="Daily Value (%DV) Clinical Guidelines"
+                                    data={[
+                                        { label: "Dietary Fiber (Aim High)", value: "Target: 100% (28g)", percent: "100%", color: "bg-emerald-500" },
+                                        { label: "Added Sugars (Keep Low)", value: "Limit: < 10% total cals", percent: "10%", color: "bg-rose-500" },
+                                        { label: "Sodium (Watch Carefully)", value: "Limit: < 2300mg", percent: "80%", color: "bg-amber-500" },
+                                        { label: "Saturated Fat", value: "Limit: < 10% total cals", percent: "10%", color: "bg-orange-500" }
+                                    ]}
+                                />
+                                <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg mt-4 shadow-sm">
+                                    <p className="text-amber-900 text-sm font-medium"><strong>Consulting Tip:</strong> Teach patients the 5/20 Rule. If a nutrient has a %DV of 5% or less per serving, it is considered low (good for sodium/added sugars). If it has 20% or more, it is considered high (excellent for fiber and vitamins).</p>
+                                </div>
+                            </section>
+                        </div>
+                    )
+                },
+                {
+                    id: "ch8",
+                    title: "8. Sports Nutrition",
+                    subtitle: "Performance & Hydration",
+                    icon: <i className="fa-solid fa-dumbbell text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 8: Sports Nutrition</h1>
+                                <p className="text-xl text-slate-600">Fueling the Elite Athlete, RED-S, and Evidence-Based Ergogenics</p>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80" 
+                                alt="Athlete working out" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">8.1 Glycogen Depletion and Carbohydrate Periodization</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Muscle glycogen is the primary and rate-limiting fuel source for moderate to high-intensity exercise. In endurance events lasting over 90 minutes, severe glycogen depletion leads to catastrophic neuromuscular fatigue, universally referred to by marathoners as "hitting the wall" or "bonking."
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    To prevent this, athletes utilize <strong>Carbohydrate Loading (Supercompensation)</strong>. By aggressively increasing carbohydrate intake while tapering training volume in the 48 hours prior to an event, athletes can supersaturate their muscular glycogen stores, effectively extending their time to exhaustion by up to 20%.
+                                </p>
+
+                                <SimpleBarChart 
+                                    title="Glycogen Depletion Rate (Moderate Intensity Running)"
+                                    data={[
+                                        { label: "Resting State", value: "100%", percent: "100%", color: "bg-indigo-500" },
+                                        { label: "After 30 Mins", value: "75%", percent: "75%", color: "bg-indigo-400" },
+                                        { label: "After 60 Mins", value: "40%", percent: "40%", color: "bg-indigo-300" },
+                                        { label: "After 90 Mins (Exhaustion)", value: "< 10%", percent: "10%", color: "bg-red-500" }
+                                    ]}
+                                />
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">8.2 Hydration Dynamics & Hyponatremia</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Sweating is a highly effective thermoregulatory mechanism (evaporative cooling), but it comes at the cost of blood plasma volume. A dehydration level of just 2% of body mass significantly impairs endurance, strength, and cognitive focus by decreasing stroke volume and increasing heart rate (cardiac drift).
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="Thermoregulation & Hydration"
+                                    color="blue"
+                                    points={[
+                                        { cx: 100, cy: 40, label: "Hypothalamus (Monitors core temperature & triggers sweat)" },
+                                        { cx: 100, cy: 120, label: "Cardiovascular System (Maintains blood plasma volume during exercise)" },
+                                        { cx: 50, cy: 160, label: "Skin / Sweat Glands (Evaporative cooling and electrolyte loss)" }
+                                    ]}
+                                />
+
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center overflow-x-auto border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Personalized Sweat Rate Calculation (Liters/hr)</span>
+                                    <div className="text-xl text-indigo-900 font-mono bg-white inline-block px-6 py-3 rounded-xl shadow-sm">
+                                        Sweat Rate = [(PreWt - PostWt) + FluidIn - Urine] / ExerciseTime
+                                    </div>
+                                </div>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    However, over-hydrating with plain water during prolonged exertion dilutes blood sodium levels, leading to <strong>Exercise-Associated Hyponatremia (EAH)</strong>. This condition causes cellular swelling, potentially resulting in fatal cerebral edema. Thus, isotonic electrolyte replacement during long bouts of exercise is mandatory.
+                                </p>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">8.3 RED-S and Ergogenic Aids</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    When athletes chronically restrict calories to maintain leanness, they risk developing <strong>Relative Energy Deficiency in Sport (RED-S)</strong>. This metabolic suppression shuts down non-essential functions, leading to amenorrhea, plummeted testosterone, severely reduced bone mineral density (osteopenia), and chronic injuries.
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Beyond basic fueling, clinical sports nutrition utilizes evidence-based <strong>Ergogenic Aids</strong> to enhance performance:
+                                </p>
+                                <ul className="list-disc pl-6 text-lg text-slate-700 space-y-2 mb-6">
+                                    <li><strong>Creatine Monohydrate:</strong> Saturates muscular phosphocreatine stores, rapidly regenerating ATP during maximum-intensity, short-duration outputs (like weightlifting and sprinting).</li>
+                                    <li><strong>Caffeine:</strong> A central nervous system stimulant that acts as an adenosine-receptor antagonist, lowering the perception of pain and fatigue during endurance efforts.</li>
+                                    <li><strong>Beta-Alanine:</strong> Elevates muscle carnosine levels, acting as an intracellular buffer against the hydrogen ions produced by lactic acid, extending time-to-exhaustion in mid-range anaerobic efforts.</li>
+                                </ul>
+                            </section>
+                        </div>
+                    )
+                },
+                {
+                    id: "ch9",
+                    title: "9. Clinical Nutrition",
+                    subtitle: "Medical Nutrition Therapy (MNT)",
+                    icon: <i className="fa-solid fa-heart-pulse text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 9: Clinical Nutrition & MNT</h1>
+                                <p className="text-xl text-slate-600">Diet as Medicine: Critical Care, Diabetes, and Enteral Support</p>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80" 
+                                alt="Doctor consultation" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">9.1 The Nutrition Care Process (NCP) & Anthropometrics</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Registered Dietitians (RDs) employ a systematic, evidence-based methodology in hospital settings known as the <strong>Nutrition Care Process (NCP)</strong>. It follows the ADIME acronym:
+                                </p>
+                                <ul className="list-disc pl-6 text-lg text-slate-700 space-y-4 mb-6">
+                                    <li><strong>Assessment:</strong> Gathering data via anthropometrics (height, weight, body composition), biochemical profiles (bloodwork), clinical signs (muscle wasting, edema), and dietary history.</li>
+                                    <li><strong>Diagnosis:</strong> Formulating a PES statement (Problem related to Etiology as evidenced by Signs/Symptoms). e.g., "Inadequate protein intake related to swallowing difficulty as evidenced by severe muscle wasting."</li>
+                                    <li><strong>Intervention:</strong> Applying targeted Medical Nutrition Therapy (MNT).</li>
+                                    <li><strong>Monitoring/Evaluation:</strong> Tracking progress markers like weight stability and blood glucose logs.</li>
+                                </ul>
+
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center overflow-x-auto border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">BMI Formula (Basic Anthropometrics)</span>
+                                    <div className="text-xl text-indigo-900 font-mono bg-white inline-block px-6 py-3 rounded-xl shadow-sm">
+                                        BMI = Weight (kg) / Height (m)<sup>2</sup>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">9.2 Enteral and Parenteral Nutrition Support</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    In critical care settings (ICU), when a patient cannot eat orally due to trauma, coma, or severe disease, artificial nutrition support is required. The golden rule of clinical nutrition is: <em>"If the gut works, use it."</em>
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    <strong>Enteral Nutrition (EN)</strong> involves delivering liquid nutritional formulas directly into the stomach or small intestine via a tube (e.g., Nasogastric or PEG tubes). This preserves the intestinal mucosal barrier and prevents bacteria from translocating into the blood. 
+                                    <br/><br/>
+                                    When the GI tract is completely non-functional (e.g., severe bowel obstruction or extreme short bowel syndrome), <strong>Total Parenteral Nutrition (TPN)</strong> is utilized. TPN bypasses the digestive system entirely, delivering a highly sterile, customized admixture of amino acids, dextrose, and lipid emulsions directly into a central vein.
+                                </p>
+                            </section>
+                            
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">9.3 MNT for Type 2 Diabetes & Cardiovascular Disease</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    MNT for Type 2 Diabetes centers on mitigating dangerous <strong>hyperglycemia</strong> and reducing <strong>HbA1c</strong> levels. Interventions include strict carbohydrate counting, timing meals with insulin administration, prioritizing low glycemic load fibers, and reducing visceral fat to restore systemic insulin sensitivity.
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="Endocrine Targets in MNT (Type 2 Diabetes)"
+                                    color="violet"
+                                    points={[
+                                        { cx: 110, cy: 155, label: "Pancreas (Preserving beta-cell mass by preventing glucotoxicity)" },
+                                        { cx: 85, cy: 145, label: "Liver (Regulating fasting gluconeogenesis & reversing fatty liver)" },
+                                        { cx: 125, cy: 260, label: "Peripheral Tissues (Enhancing insulin sensitivity via muscle hypertrophy)" }
+                                    ]}
+                                />
+
+                                <SimpleBarChart 
+                                    title="HbA1c Clinical Targets & Risk Levels"
+                                    data={[
+                                        { label: "Normal (Non-Diabetic)", value: "< 5.7%", percent: "40%", color: "bg-emerald-500" },
+                                        { label: "Prediabetes (Intervention needed)", value: "5.7% - 6.4%", percent: "60%", color: "bg-amber-500" },
+                                        { label: "Diabetes Target Goal", value: "< 7.0%", percent: "70%", color: "bg-orange-500" },
+                                        { label: "Uncontrolled Diabetes (High Risk)", value: "> 8.0%", percent: "90%", color: "bg-red-600" }
+                                    ]}
+                                />
+                            </section>
+                        </div>
+                    )
+                },
+                {
+                    id: "ch10",
+                    title: "10. Trends & Ethics",
+                    subtitle: "Nutrigenomics to Sustainability",
+                    icon: <i className="fa-solid fa-stethoscope text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-50 p-8 rounded-3xl border border-slate-200 text-center shadow-sm">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">Chapter 10: Trends & Ethics</h1>
+                                <p className="text-xl text-slate-600">Nutrigenomics, Fasting Mechanisms, and Planetary Sustainability</p>
+                            </div>
+
+                            <img 
+                                src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80" 
+                                alt="Sustainable farming and fresh produce" 
+                                className="w-full h-64 object-cover rounded-2xl shadow-md border border-slate-200"
+                            />
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">10.1 Nutrigenomics and Epigenetic Modification</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    For decades, genetics was viewed as a fixed blueprint. <strong>Nutrigenomics</strong> has revolutionized this by demonstrating how dietary compounds actively communicate with our genome. While food cannot alter the underlying sequence of your DNA, it dramatically influences <em>how</em> those genes are expressed—a mechanism known as <strong>epigenetics</strong>.
+                                </p>
+
+                                <AnatomicalDiagram
+                                    title="Nutrigenomic Influence & Cellular Targets"
+                                    color="emerald"
+                                    points={[
+                                        { cx: 100, cy: 40, label: "Systemic Epigenetic Modification (DNA Methylation in nervous system)" },
+                                        { cx: 100, cy: 145, label: "Cellular Nucleus (Bioactive compounds altering gene transcription systemically)" }
+                                    ]}
+                                />
+
+                                <div className="bg-indigo-50 p-6 rounded-2xl my-6 text-center overflow-x-auto border border-indigo-100">
+                                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">Central Dogma Pathway (Target of Nutrigenomics)</span>
+                                    <div className="text-xl text-indigo-900 font-mono bg-white inline-block px-6 py-3 rounded-xl shadow-sm">
+                                        DNA &rarr; mRNA &rarr; Protein
+                                    </div>
+                                </div>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Bioactive food components act as transcription factors. For example, Sulforaphane (found in cruciferous vegetables like broccoli) powerfully upregulates the <em>Nrf2</em> genetic pathway. This pathway signals the cell's nucleus to manufacture massive amounts of endogenous antioxidant enzymes (like glutathione), fortifying the body against oxidative stress and acting as a tumor suppressor. Conversely, diets high in trans fats and refined sugars trigger epigenetic changes that "turn on" highly inflammatory gene cascades.
+                                </p>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">10.2 Intermittent Fasting and Autophagy</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Time-Restricted Eating (TRE) and Intermittent Fasting (IF) have transitioned from diet trends to heavily researched longevity protocols. Beyond simple caloric restriction, extended fasting periods lower insulin to baseline, allowing lipolysis (fat burning) to dominate.
+                                </p>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    More importantly, prolonged fasting (typically &gt;16 hours) triggers a cellular housekeeping process known as <strong>Autophagy</strong> (literally "self-eating"). Driven by the enzyme AMPK, cells identify misfolded proteins, damaged organelles, and senescent "zombie" cells, degrading them via lysosomes and recycling the raw amino acids. This deep-cleaning mechanism is heavily linked to neuroprotection, anti-aging, and cancer prevention.
+                                </p>
+                            </section>
+
+                            <section>
+                                <h2 className="text-2xl font-bold text-slate-800 border-b border-slate-200 pb-2 mb-4">10.3 Sustainability, Ethics, and the Blue Zones</h2>
+                                <p className="text-lg leading-relaxed text-slate-700 mb-4">
+                                    Modern dietetics must grapple with planetary health. The global food system is responsible for approximately one-third of all anthropogenic <strong>Greenhouse Gas (GHG) emissions</strong>, with industrialized animal agriculture taking the lion's share due to methane production and deforestation for feed crops.
+                                </p>
+
+                                <SimpleBarChart 
+                                    title="Greenhouse Gas Emissions per kg of Food"
+                                    data={[
+                                        { label: "Beef (Beef Herd)", value: "99.48 kg CO2eq", percent: "100%", color: "bg-red-700" },
+                                        { label: "Cheese", value: "23.88 kg CO2eq", percent: "24%", color: "bg-orange-500" },
+                                        { label: "Poultry Meat", value: "9.87 kg CO2eq", percent: "10%", color: "bg-amber-400" },
+                                        { label: "Tofu / Soybeans", value: "3.16 kg CO2eq", percent: "3%", color: "bg-emerald-400" },
+                                        { label: "Root Vegetables", value: "0.43 kg CO2eq", percent: "1%", color: "bg-emerald-600" }
+                                    ]}
+                                />
+                                
+                                <p className="text-lg leading-relaxed text-slate-700 mt-6 mb-4">
+                                    Researchers looking for sustainable models turn to the <strong>Blue Zones</strong>—regions like Okinawa (Japan), Sardinia (Italy), and Loma Linda (California) where people routinely live active lives past 100 years. Their diets are overwhelmingly plant-centric (90%+ whole plants), emphasizing legumes, whole grains, and incidental physical activity over rigorous gym routines, serving as a powerful blueprint for the future of global public health.
+                                </p>
+
+                                <div className="bg-slate-900 text-white p-8 rounded-2xl mt-12 text-center shadow-lg border border-slate-700">
+                                    <h3 className="text-2xl font-bold mb-2">Course Material Complete</h3>
+                                    <p className="text-indigo-200 mb-6">Congratulations on completing the Professional English for Nutrition Encyclopedia chapters. You are now prepared to take the final assessment.</p>
+                                    <i className="fa-solid fa-bolt text-5xl text-indigo-400 mx-auto block mb-2"></i>
+                                </div>
+                            </section>
+                        </div>
+                    )
+                },
+                {
+                    id: "ch11",
+                    title: "11. Final Exam",
+                    subtitle: "Comprehensive Assessment",
+                    icon: <i className="fa-regular fa-circle-check text-lg"></i>,
+                    content: (
+                        <div className="space-y-8 animate-in fade-in duration-700">
+                            <div className="bg-slate-900 p-8 rounded-3xl border border-slate-800 text-center shadow-lg">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-white mb-4">Final Course Examination</h1>
+                                <p className="text-xl text-indigo-200">Test your comprehensive understanding of Professional Nutrition.</p>
+                            </div>
+                            <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm text-center">
+                                <h2 className="text-2xl font-bold text-slate-800 mb-4">Instructions</h2>
+                                <p className="text-lg text-slate-600 mb-6">This final assessment covers key concepts from Chapters 1 through 10. Complete the quiz below to finish your course and receive your final score.</p>
+                                <i className="fa-solid fa-bolt text-6xl text-indigo-100 mx-auto block mb-4"></i>
+                            </div>
+                        </div>
+                    )
+                }
+            ];
+
+            useEffect(() => {
+                const calculatedProgress = ((activeChapter + 1) / chapters.length) * 100;
+                setProgress(calculatedProgress);
+                storage.set('active_chapter', activeChapter);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, [activeChapter]);
+
+            const handleNext = () => {
+                if (activeChapter < chapters.length - 1) setActiveChapter(prev => prev + 1);
+            };
+
+            const handlePrev = () => {
+                if (activeChapter > 0) setActiveChapter(prev => prev - 1);
+            };
+
+            const handleReset = () => {
+                if (window.confirm("Are you sure you want to completely reset all your course progress and test scores?")) {
+                    storage.clearAll();
+                    setResetKey(prev => prev + 1);
+                    setActiveChapter(0);
+                    setCompletedQuizzes({});
+                }
+            };
+
+            let maxAllowed = 0;
+            for (let i = 0; i < chapters.length; i++) {
+                maxAllowed = i;
+                const cid = chapters[i].id;
+                if (chapterQuizzes[cid] && !completedQuizzes[cid]) {
+                    break;
+                }
+            }
+
+            return (
+                <div className="min-h-screen bg-slate-100/50 font-sans text-slate-900 flex flex-col">
+                    <div className="fixed top-0 left-0 w-full h-1.5 bg-slate-200 z-50">
+                        <div 
+                            className="h-full bg-indigo-600 transition-all duration-500 ease-out" 
+                            style={{ width: `${progress}%` }}
+                        ></div>
+                    </div>
+
+                    <header className="fixed top-1.5 left-0 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex items-center justify-between px-4 md:px-8 z-40">
+                        <div className="flex items-center gap-3">
+                            <button 
+                                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                                className="p-2 hover:bg-slate-100 rounded-lg lg:hidden"
+                            >
+                                <i className="fa-solid fa-bars text-xl text-slate-600"></i>
+                            </button>
+                            <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold shadow-sm">N</div>
+                                <h1 className="font-bold text-lg text-slate-800 hidden sm:block">Professional Nutrition <span className="text-slate-400 font-normal ml-1">eBook</span></h1>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-4 text-sm font-medium text-slate-500 bg-slate-50 px-4 py-1.5 rounded-full border border-slate-200 shadow-sm">
+                            <span>Ch {activeChapter + 1} of {chapters.length}</span>
+                        </div>
+                    </header>
+
+                    <div className="flex flex-1 pt-[70px]">
+                        <aside className={`
+                            fixed inset-y-0 left-0 pt-[70px] transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} 
+                            lg:relative lg:translate-x-0 lg:pt-0 transition-transform duration-300 ease-in-out
+                            w-72 bg-white border-r border-slate-200 h-screen lg:h-[calc(100vh-70px)] overflow-y-auto z-30 shadow-sm flex flex-col
+                        `}>
+                            <div className="p-4 flex-1">
+                                <div className="px-4 py-3 text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Curriculum</div>
+                                <nav className="space-y-1">
+                                    {chapters.map((chapter, index) => {
+                                        const isLocked = index > maxAllowed;
+                                        return (
+                                            <button
+                                                key={chapter.id}
+                                                onClick={() => {
+                                                    if (!isLocked) {
+                                                        setActiveChapter(index);
+                                                        setIsSidebarOpen(false);
+                                                    }
+                                                }}
+                                                disabled={isLocked}
+                                                className={`
+                                                    w-full flex items-start gap-3 px-4 py-3 rounded-xl text-left transition-all
+                                                    ${activeChapter === index 
+                                                        ? 'bg-indigo-50 shadow-sm border border-indigo-100 text-indigo-700' 
+                                                        : isLocked 
+                                                            ? 'opacity-50 cursor-not-allowed text-slate-400' 
+                                                            : 'text-slate-600 hover:bg-slate-50 border border-transparent'}
+                                                `}
+                                            >
+                                                <div className={`mt-0.5 ${activeChapter === index ? 'text-indigo-600' : 'text-slate-400'}`}>
+                                                    {isLocked ? <i className="fa-solid fa-lock text-lg"></i> : chapter.icon}
+                                                </div>
+                                                <div>
+                                                    <div className={`text-sm font-bold ${activeChapter === index ? 'text-indigo-900' : 'text-slate-700'}`}>
+                                                        {chapter.title}
+                                                    </div>
+                                                    <div className="text-xs text-slate-400 mt-0.5 truncate w-44">
+                                                        {chapter.subtitle}
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </nav>
+                                
+                                <div className="mt-8 mx-4 p-5 bg-indigo-900 rounded-2xl text-white shadow-lg relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 p-4 opacity-10">
+                                        <i className="fa-solid fa-bolt text-6xl"></i>
+                                    </div>
+                                    <h4 className="text-xs font-bold uppercase tracking-widest text-indigo-300 mb-2 flex items-center relative z-10">
+                                        <i className="fa-solid fa-bookmark text-base mr-2"></i> Progress
+                                    </h4>
+                                    <div className="text-3xl font-bold mb-1 relative z-10">{Math.round(progress)}%</div>
+                                    <p className="text-xs text-indigo-200 relative z-10">Course completion rate</p>
+                                </div>
+                            </div>
+                            
+                            <div className="p-4 border-t border-slate-100">
+                                <button 
+                                    onClick={handleReset}
+                                    className="w-full flex items-center justify-center gap-2 py-2 text-sm font-bold text-slate-400 hover:text-rose-500 transition-colors"
+                                >
+                                    <i className="fa-solid fa-arrows-rotate text-base"></i> Reset All Progress
+                                </button>
+                            </div>
+                        </aside>
+
+                        <main className="flex-1 overflow-y-auto w-full bg-white relative">
+                            <div className="max-w-4xl mx-auto px-6 py-12 md:px-12 xl:px-24">
+                                {chapters[activeChapter].content}
+
+                                {chapterQuizzes[chapters[activeChapter].id] && (
+                                    <Quiz 
+                                        key={`${chapters[activeChapter].id}-${resetKey}`}
+                                        questions={chapterQuizzes[chapters[activeChapter].id]} 
+                                        chapterId={chapters[activeChapter].id} 
+                                        onComplete={() => {
+                                            setCompletedQuizzes(prev => ({ ...prev, [chapters[activeChapter].id]: true }));
+                                        }}
+                                    />
+                                )}
+
+                                <div className="mt-16 border-t border-slate-200 pt-8 pb-16 flex items-center justify-between">
+                                    <button
+                                        onClick={handlePrev}
+                                        disabled={activeChapter === 0}
+                                        className={`
+                                            flex items-center gap-2 px-5 py-3 rounded-xl font-bold transition-all
+                                            ${activeChapter === 0 
+                                                ? 'text-slate-300 cursor-not-allowed bg-slate-50 border border-slate-100' 
+                                                : 'text-slate-600 hover:bg-slate-100 border border-slate-200'}
+                                        `}
+                                    >
+                                        <i className="fa-solid fa-chevron-left text-lg"></i> <span className="hidden sm:inline">Previous Chapter</span><span className="sm:hidden">Prev</span>
+                                    </button>
+                                    
+                                    <button
+                                        onClick={handleNext}
+                                        disabled={activeChapter >= maxAllowed || activeChapter === chapters.length - 1}
+                                        className={`
+                                            flex items-center gap-2 px-6 py-3 rounded-xl font-bold transition-all shadow-sm
+                                            ${(activeChapter >= maxAllowed || activeChapter === chapters.length - 1)
+                                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' 
+                                                : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200 hover:shadow-md'}
+                                        `}
+                                    >
+                                        <span className="hidden sm:inline">
+                                            {activeChapter >= maxAllowed ? 'Complete Quiz to Unlock' : (activeChapter === chapters.length - 1 ? 'End of Course' : 'Next Chapter')}
+                                        </span>
+                                        <span className="sm:hidden">
+                                            {activeChapter >= maxAllowed ? 'Locked' : (activeChapter === chapters.length - 1 ? 'End' : 'Next')}
+                                        </span>
+                                        {activeChapter >= maxAllowed ? <i className="fa-solid fa-lock text-lg"></i> : <i className="fa-solid fa-chevron-right text-lg"></i>}
+                                    </button>
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+
+                    {isSidebarOpen && (
+                        <div 
+                            className="fixed inset-0 bg-slate-900/50 z-20 lg:hidden backdrop-blur-sm transition-opacity"
+                            onClick={() => setIsSidebarOpen(false)}
+                        ></div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
